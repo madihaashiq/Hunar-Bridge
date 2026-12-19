@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Hunar Bridge - Assistant</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+* { box-sizing: border-box; font-family: Arial; }
+body { background: #f0f2f5; margin: 0; display: flex; justify-content: center; padding: 20px; }
+.chat-box { width: 100%; max-width: 450px; background: white; border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.1); overflow: hidden; }
+.header { background: #0B5C3F; color: white; padding: 15px; text-align: center; }
+.header h2 { margin: 0; font-size: 20px; }
+.header p { margin: 5px 0 0; font-size: 13px; opacity: 0.9; }
+.messages { height: 400px; overflow-y: auto; padding: 15px; background: #f9f9f9; }
+.msg { margin: 8px 0; padding: 10px 12px; border-radius: 12px; max-width: 85%; white-space: pre-line; font-size: 14px; line-height: 1.5; }
+.bot { background: white; border: 1px solid #ddd; }
+.user { background: #0B5C3F; color: white; margin-left: auto; text-align: right; }
+.quick { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px; background: white; }
+.quick button { background: #e8f5e9; border: 1px solid #0B5C3F; color: #0B5C3F; padding: 6px 10px; border-radius: 20px; cursor: pointer; font-size: 12px; }
+.upload-area { padding: 10px; background: #fff3cd; border-top: 1px dashed #ffc107; text-align: center; font-size: 13px; }
+.upload-area label { background: #ffc107; padding: 7px 12px; border-radius: 20px; cursor: pointer; font-weight: bold; }
+.input-area { display: flex; padding: 10px; background: white; border-top: 1px solid #eee; }
+.input-area input { flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 20px; outline: none; }
+.input-area button { background: #0B5C3F; color: white; border: none; padding: 10px 18px; margin-left: 8px; border-radius: 20px; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="chat-box">
+  <div class="header">
+    <h2>Hunar Bridge Assistant</h2>
+    <p>By Qurat-ul-ain | Chat + PDF Portfolio Analysis</p>
+  </div>
+  <div class="messages" id="messages">
+    <div class="msg bot">Assalam-o-Alaikum! Main Hunar Bridge Assistant hun.<br><br>Aap apni skills likh sakte ho YA apna CV / Portfolio PDF upload kar sakte ho - main us se best projects suggest kar dunga!</div>
+  </div>
+  <div class="quick">
+    <button onclick="ask('Hunar Bridge kya hai?')">Hunar Bridge kya hai?</button>
+    <button onclick="ask('Mujhe Python aati hai')">Mujhe Python aati hai</button>
+    <button onclick="ask('Python ka roadmap batao')">Python Roadmap</button>
+    <button onclick="ask('Apply kaise karun?')">Apply kaise karun?</button>
+  </div>
+  <div class="upload-area">
+    Apna CV / Portfolio PDF upload karo:
+    <label for="pdfInput">PDF Choose Karo</label>
+    <input type="file" id="pdfInput" accept=".pdf" style="display:none" onchange="uploadPDF()">
+    <span id="pdfStatus"></span>
+  </div>
+  <div class="input-area">
+    <input id="input" placeholder="Apni skill likho... e.g. Mujhe HTML aati hai" onkeypress="if(event.key==='Enter') send()">
+    <button onclick="send()">Send</button>
+  </div>
+</div>
+
+<script>
+async function ask(text){ document.getElementById('input').value = text; send(); }
+async function send(){
+  let inp = document.getElementById('input');
+  let text = inp.value.trim();
+  if(!text) return;
+  let box = document.getElementById('messages');
+  box.innerHTML += `<div class="msg user">${text}</div>`;
+  inp.value = '';
+  box.scrollTop = box.scrollHeight;
+  let res = await fetch('/chat', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({message: text})});
+  let data = await res.json();
+  let cleanReply = data.reply.replaceAll('\n', '<br>');
+  box.innerHTML += `<div class="msg bot">${cleanReply}</div>`;
+  box.scrollTop = box.scrollHeight;
+}
+async function uploadPDF(){
+  let file = document.getElementById('pdfInput').files[0];
+  if(!file) return;
+  let box = document.getElementById('messages');
+  document.getElementById('pdfStatus').innerText = " Parh raha hun...";
+  box.innerHTML += `<div class="msg user">Maine apna CV PDF bheja: ${file.name}</div>`;
+  let reader = new FileReader();
+  reader.onload = async function(e){
+    let base64 = e.target.result.split(',')[1];
+    let res = await fetch('/upload_pdf', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({pdf_base64: base64})});
+    let data = await res.json();
+    let cleanReply = data.reply.replaceAll('\n', '<br>');
+    box.innerHTML += `<div class="msg bot">${cleanReply}</div>`;
+    box.scrollTop = box.scrollHeight;
+    document.getElementById('pdfStatus').innerText = " Ho gaya!";
+  };
+  reader.readAsDataURL(file);
+}
+</script>
+</body>
+</html>
