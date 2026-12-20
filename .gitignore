@@ -1,0 +1,8 @@
+node_modules/
+backend/.venv/
+backend/.venv_old/
+backend/chroma_data/
+__pycache__/
+*.pyc
+.env
+hunar.db
