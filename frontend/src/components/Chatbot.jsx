@@ -1,12 +1,8 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef } from "react";
 
 const getBotReply = (msg) => {
   const text = msg.toLowerCase();
 
-  // CV Upload case
-  if (text.includes("cv") && text.includes("received")) return text;
-
-  // Project Suggestions - MAIN FIX
   if (text.includes("python") || text.includes("suggest")) {
     return `Tumhare CV ke hisab se best 3 projects:
 
