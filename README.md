@@ -1,25 +1,29 @@
-# HUNAR BRIDGE — Flask Backend & SQL Server Architecture
+# HUNAR BRIDGE — Frontend
 
-Production-structured Python Flask REST API with SQLAlchemy 2.x, pyodbc (ODBC Driver 18 for SQL Server), Flask-JWT-Extended, Marshmallow, ChromaDB RAG, and SSMS-executable SQL scripts.
+Complete React + Vite + Tailwind CSS + Framer Motion frontend for **Hunar Bridge**, connecting Pakistani university students with industry through real projects, mentoring, and verified proof of work.
 
-## Quick Start
-1. Create and populate `HunarBridgeDB` in **SSMS** by running `database/01_create_database.sql` through `database/10_stored_procedures.sql` in order (verify with `11_verification_queries.sql`).
-2. Create a Python 3.11+ virtual environment and install dependencies:
-   ```bash
-   python -m venv .venv
-   .venv\Scripts\activate
-   pip install -r requirements.txt
-   ```
-3. Copy `.env.example` to `.env` and configure `DB_SERVER`, `DB_NAME`, and `GEMINI_API_KEY`.
-4. Verify connectivity:
-   ```bash
-   python scripts/check_database.py
-   ```
-5. Create an administrator account (CLI-only; never public registration):
-   ```bash
-   python scripts/create_admin.py --email admin@hunarbridge.pk --name "System Admin" --password "StrongPassword123!"
-   ```
-6. Run the API:
-   ```bash
-   python run.py
-   ```
+## Architecture Notes
+- **Backend**: Separate Python Flask REST API (`VITE_API_BASE_URL=http://localhost:5000/api`).
+- **Database**: Microsoft SQL Server (managed via SSMS) — never accessed directly from the frontend.
+- **Auth**: Cookie/session-ready Axios client (`withCredentials: true`) with role-based route protection (`ProtectedRoute` & `RoleGuard`). Backend permissions remain authoritative.
+- **AI**: All AI endpoints (`/ai/skill-gap`, `/ai/chat`) proxy through Flask; no API keys exist in frontend code.
+
+## Setup & Run
+```bash
+npm install
+cp .env.example .env
+npm run dev
+```
+
+## Build & Preview
+```bash
+npm run build
+npm run preview
+```
+
+## Testing Checklist
+1. Verify public routes (`/`, `/about`, `/projects`, `/projects/:id`, `/contact`).
+2. Test authentication flows (`/login`, `/register`, `/forgot-password`, `/reset-password/:token`, `/verify-email/:token`).
+3. Confirm role-based g
+uards redirect unauthorized users to `/unauthorized`.
+4. Exercise Student, Company, Mentor, and Admin dashboards against live Flask REST endpoints.
